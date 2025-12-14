@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+  <div class="card-title">יצירת תוכנית חדשה</div>
+  <div class="muted">בחר סוג תוכנית, תאריך התחלה ושעות פנויות.</div>
+</section>
+
+<section class="card">
+  <form method="post" class="form">
+    <label class="label">שם התוכנית</label>
+    <input class="input" name="name" placeholder="לדוגמה: לימודים / אימונים / משימות להיום" required>
+
+    <label class="label">סוג תוכנית</label>
+    <select class="input" name="plan_type" required>
+      <option value="daily">יומי</option>
+      <option value="weekly">שבועי</option>
+      <option value="monthly">חודשי</option>
+    </select>
+
+    <label class="label">תאריך התחלה לתוכנית</label>
+    <input class="input" type="date" name="start_date" min="{{ today_iso }}" required>
+
+    <label class="label">כמה שעות פנויות יש לך בתקופה?</label>
+    <input class="input" type="number" name="free_hours" min="0" step="0.5" placeholder="למשל: 10" required>
+
+    <button class="btn btn-success" type="submit">צור תוכנית</button>
+  </form>
+</section>
+
+{% endblock %}

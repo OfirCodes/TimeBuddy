@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+  <div class="card-title">לוח שנה</div>
+  <div class="muted">בלוח מוצגות המשימות לפי ימים ושעות (לא התוכניות).</div>
+
+  <div class="calendar-nav">
+    <a class="btn" href="{{ url_for('calendar_view', month=prev_month) }}">חודש קודם</a>
+    <div class="calendar-title">{{ month_label }}</div>
+    <a class="btn" href="{{ url_for('calendar_view', month=next_month) }}">חודש הבא</a>
+  </div>
+</section>
+
+<section class="card">
+  <div class="calendar-grid">
+    {% for w in weekday_letters %}
+      <div class="cal-head">{{ w }}</div>
+    {% endfor %}
+
+    {% for cell in cells %}
+      {% if cell.date %}
+        <div class="cal-cell">
+          <div class="cal-date">
+            <div class="cal-greg">{{ cell.greg }}</div>
+            <div class="cal-heb js-heb-date" data-iso="{{ cell.iso }}"></div>
+          </div>
+
+          <div class="cal-items">
+            {% for t in cell.tasks %}
+              <div class="cal-item {% if t['done'] == 1 %}cal-done{% endif %}">
+                <div class="cal-item-title">{{ t["name"] }}</div>
+                <div class="cal-item-meta">
+                  <span class="badge">{{ t["plan_type"] }}</span>
+                  <span class="mono">{{ "%.1f"|format(t["hours"]) }} שעות</span>
+                  {% if t["start_time"] and t["end_time"] %}
+                    <span class="mono">{{ t["start_time"] }}–{{ t["end_time"] }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <div class="cal-cell cal-empty"></div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

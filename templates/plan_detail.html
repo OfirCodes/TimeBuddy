@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+  <div class="card-title">{{ plan["name"] }}</div>
+
+  <div class="grid-3">
+    <div class="info-box">
+      <div class="info-label">סוג תוכנית</div>
+      <div class="info-value">{{ plan["plan_type"] }}</div>
+    </div>
+
+    <div class="info-box">
+      <div class="info-label">תאריך התחלה</div>
+      <div class="info-value">{{ sd.strftime("%d/%m/%Y") }}</div>
+    </div>
+
+    <div class="info-box">
+      <div class="info-label">טווח</div>
+      <div class="info-value">{{ sd.strftime("%d/%m/%Y") }} → {{ ed.strftime("%d/%m/%Y") }}</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="info-box">
+      <div class="info-label">שעות פנויות</div>
+      <div class="info-value">{{ "%.1f"|format(free_hours) }}</div>
+    </div>
+    <div class="info-box">
+      <div class="info-label">שעות שהוקצו (סה״כ)</div>
+      <div class="info-value">{{ "%.1f"|format(used_hours) }}</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <a class="btn" href="{{ url_for('calendar_view') }}">פתח לוח שנה</a>
+
+    <form method="post" action="{{ url_for('delete_plan', plan_id=plan['id']) }}"
+          onsubmit="return confirm('למחוק את התוכנית? זה ימחק גם את כל המשימות שלה.');">
+      <button class="btn btn-danger" type="submit">מחק תוכנית</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">הוספת משימה</div>
+
+  <!-- accordion -->
+  <details class="accordion" open>
+    <summary class="accordion-head">פתח/סגור טופס הוספה</summary>
+
+    <form method="post" action="{{ url_for('add_task', plan_id=plan['id']) }}" class="form">
+
+      <label class="label">שם המשימה</label>
+      <input class="input" name="name" required>
+
+      <label class="label">כמה זמן בכל ביצוע (בשעות)?</label>
+      <input class="input" type="number" name="hours" step="0.5" min="0.5" placeholder="למשל: 1.5" required>
+      <div class="hint">אם אתה לא יודע — מלא בערך. בעתיד תוכל לשנות.</div>
+
+      <label class="label">עדיפות (1–5)</label>
+      <select class="input" name="priority">
+        <option value="1">1 - נמוכה</option>
+        <option value="2">2</option>
+        <option value="3" selected>3 - רגילה</option>
+        <option value="4">4</option>
+        <option value="5">5 - גבוהה</option>
+      </select>
+
+      <label class="label">שעות ביום לביצוע (לא חובה)</label>
+      <div class="grid-2">
+        <div>
+          <div class="hint">שעת התחלה</div>
+          <input class="input" type="time" name="start_time">
+        </div>
+        <div>
+          <div class="hint">שעת סיום</div>
+          <input class="input" type="time" name="end_time">
+        </div>
+      </div>
+      <div class="hint">לדוגמה: 14:00–16:00 (אופציונלי).</div>
+
+      {% if plan["plan_type"] != "daily" %}
+        <hr class="sep">
+
+        <label class="label">כמה פעמים בתקופה?</label>
+        <input class="input" type="number" name="times_count" min="1" step="1" placeholder="למשל: 3" required>
+
+        <label class="label">יום/ימים לביצוע</label>
+        <div class="days-row">
+          {% for i in range(7) %}
+            <label class="chip">
+              <input type="checkbox" name="days" value="{{ i }}">
+              <span>{{ weekday_letters[i] }}</span>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div class="hint">
+          בחר ימים לביצוע בתוך הטווח של התוכנית. המערכת תשבץ את הפעמים הראשונות האפשריות.
+        </div>
+      {% else %}
+        <div class="hint">
+          תוכנית יומית: המשימה תישמר לתאריך ההתחלה של התוכנית.
+        </div>
+      {% endif %}
+
+      <label class="checkbox-line">
+        <input type="checkbox" name="force_add" value="1">
+        <span>הוסף בכל זאת גם אם השעות הפנויות מלאות</span>
+      </label>
+
+      <button class="btn btn-primary" type="submit">הוסף משימה</button>
+    </form>
+  </details>
+</section>
+
+<section class="card">
+  <div class="card-title">משימות פתוחות</div>
+
+  {% if open_tasks|length == 0 %}
+    <div class="muted">אין משימות פתוחות.</div>
+  {% else %}
+    <div class="table">
+      <div class="tr head">
+        <div>בוצע?</div>
+        <div>משימה</div>
+        <div>תאריך</div>
+        <div>שעות</div>
+        <div>עדיפות</div>
+        <div>שעות ביום</div>
+        <div>פעולות</div>
+      </div>
+
+      {% for t in open_tasks %}
+        <div class="tr">
+          <div>
+            <form method="post" action="{{ url_for('toggle_task', task_id=t['id']) }}">
+              <button class="btn btn-small" type="submit">סמן</button>
+            </form>
+          </div>
+
+          <div class="mono">{{ t["name"] }}</div>
+
+          <div class="mono">
+            {{ format_ddmmyyyy(t["task_date"]) }}
+            <span class="muted small">({{ t["task_date"] }})</span>
+          </div>
+
+          <div class="mono">{{ "%.1f"|format(t["hours"]) }}</div>
+          <div class="mono">{{ t["priority"] }}</div>
+
+          <div class="mono">
+            {% if t["start_time"] and t["end_time"] %}
+              {{ t["start_time"] }}–{{ t["end_time"] }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+
+          <div class="actions">
+            <a class="btn btn-small" href="{{ url_for('edit_task', task_id=t['id']) }}">ערוך</a>
+
+            <form method="post" action="{{ url_for('delete_task', task_id=t['id']) }}"
+                  onsubmit="return confirm('למחוק את המשימה?');">
+              <button class="btn btn-danger btn-small" type="submit">מחק</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-title">משימות שבוצעו</div>
+
+  {% if done_tasks|length == 0 %}
+    <div class="muted">עדיין לא בוצעו משימות.</div>
+  {% else %}
+    <div class="table">
+      <div class="tr head">
+        <div>בוצע</div>
+        <div>משימה</div>
+        <div>תאריך</div>
+        <div>שעות</div>
+        <div>עדיפות</div>
+        <div>שעות ביום</div>
+        <div>פעולות</div>
+      </div>
+
+      {% for t in done_tasks %}
+        <div class="tr done">
+          <div>✅</div>
+
+          <div class="mono">{{ t["name"] }}</div>
+
+          <div class="mono">{{ format_ddmmyyyy(t["task_date"]) }}</div>
+
+          <div class="mono">{{ "%.1f"|format(t["hours"]) }}</div>
+          <div class="mono">{{ t["priority"] }}</div>
+
+          <div class="mono">
+            {% if t["start_time"] and t["end_time"] %}
+              {{ t["start_time"] }}–{{ t["end_time"] }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+
+          <div class="actions">
+            <form method="post" action="{{ url_for('toggle_task', task_id=t['id']) }}">
+              <button class="btn btn-small" type="submit">בטל ביצוע</button>
+            </form>
+
+            <a class="btn btn-small" href="{{ url_for('edit_task', task_id=t['id']) }}">ערוך</a>
+
+            <form method="post" action="{{ url_for('delete_task', task_id=t['id']) }}"
+                  onsubmit="return confirm('למחוק את המשימה?');">
+              <button class="btn btn-danger btn-small" type="submit">מחק</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

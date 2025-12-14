@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+  <div class="card-title">התוכניות שלי</div>
+  <div class="muted">כאן תראה את כל התוכניות שיצרת.</div>
+
+  <div class="toolbar">
+    <a class="btn btn-primary" href="{{ url_for('new_plan') }}">+ צור תוכנית חדשה</a>
+    <a class="btn" href="{{ url_for('calendar_view') }}">פתח לוח שנה</a>
+  </div>
+</section>
+
+<section class="card">
+  {% if plans|length == 0 %}
+    <div class="muted">עדיין לא יצרת תוכניות.</div>
+  {% else %}
+    <div class="plan-list">
+      {% for p in plans %}
+        <div class="plan-row">
+          <div class="plan-row-main">
+            <div class="plan-name">{{ p["name"] }}</div>
+            <div class="plan-meta">
+              <span class="badge">{{ p["plan_type"] }}</span>
+              <span>התחלה: {{ format_ddmmyyyy(p["start_date"]) }}</span>
+              <span>שעות פנויות: {{ "%.1f"|format(p["free_hours"]) }}</span>
+            </div>
+          </div>
+
+          <div class="plan-row-actions">
+            <a class="btn btn-small" href="{{ url_for('plan_detail', plan_id=p['id']) }}">פתח</a>
+
+            <form method="post" action="{{ url_for('delete_plan', plan_id=p['id']) }}"
+                  onsubmit="return confirm('למחוק את התוכנית? זה ימחק גם את כל המשימות שלה.');">
+              <button class="btn btn-danger btn-small" type="submit">מחק</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

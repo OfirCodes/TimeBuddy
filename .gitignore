@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+timebuddy.db
+*.db
+.idea/
+.vscode/
+*.pyc
