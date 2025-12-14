@@ -58,6 +58,8 @@ def init_db() -> None:
     conn.commit()
     conn.close()
 
+init_db()
+
 
 def ensure_user() -> str:
     """
